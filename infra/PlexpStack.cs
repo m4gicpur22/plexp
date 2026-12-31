@@ -39,7 +39,7 @@ public class PlexpStack : Stack
             ContactEmails = { alertEmail },
         };
 
-        _ = new Budget("budget", new BudgetArgs
+        var monthlyBudget = new Budget("budget", new BudgetArgs
         {
             BudgetName = $"budget-plexp-{env}",
             Scope = Output.Format($"/subscriptions/{subscriptionId}"),
