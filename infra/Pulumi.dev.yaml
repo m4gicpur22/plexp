@@ -1,0 +1,5 @@
+config:
+  azure-native:location: eastus2
+  plexp:monthlyBudget: "10"
+  # Must be the first day of a month: this month, or up to a year ahead.
+  plexp:budgetStartDate: "2027-01-01"

@@ -1,0 +1,3 @@
+name: plexp
+description: Azure infrastructure for Plate Expectations
+runtime: dotnet
