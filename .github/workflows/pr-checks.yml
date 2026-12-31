@@ -1,0 +1,17 @@
+name: PR checks
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  # The job name is the status check name to require in the branch ruleset.
+  hello-world:
+    name: hello-world
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Say hello
+        run: echo "Hello World"
