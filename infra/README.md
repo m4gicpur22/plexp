@@ -29,11 +29,12 @@ New resources are created by the pipeline ([`infra.yml`](../.github/workflows/in
 
 1. Edit the code on a branch and run `pulumi preview` locally to check it.
 2. Open a pull request. The pipeline runs a preview and posts it as a comment.
-3. Merge. The pipeline runs `pulumi up` and creates or updates the resources.
+3. Merge. This changes nothing in Azure.
+4. Go to **Actions > Infrastructure > Run workflow**, keep the branch on `main`, and choose `up`. The pipeline previews once more, then creates or updates the resources.
 
-You can also start it by hand: **Actions > Infrastructure > Run workflow**, then choose `preview` or `up`. `up` only applies changes from `main`; on any other branch it stops after the preview.
+`pulumi up` never runs automatically. It only applies changes from `main`; on any other branch the run stops after the preview.
 
-To correct something by hand, run `pulumi up` locally. It uses the same state as the pipeline. Commit the same change afterwards, or the next merge will undo it.
+To correct something by hand, run `pulumi up` locally. It uses the same state as the pipeline. Commit the same change afterwards, or the next `up` from the pipeline will undo it.
 
 If the budget fails to create on a new subscription, wait and run the workflow again. Azure can take up to 48 hours to turn on cost features.
 
