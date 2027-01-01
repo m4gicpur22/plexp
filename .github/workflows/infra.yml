@@ -39,6 +39,9 @@ jobs:
       pull-requests: write # Post the preview on the pull request
     env:
       PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+      # The repo is public, and the Pulumi Cloud link contains an organization
+      # name based on an email address. Leave it out of logs and comments.
+      PULUMI_OPTION_SUPPRESS_PERMALINK: "true"
       # Pulumi can't reuse the az login of a service principal, so it signs in
       # with the same GitHub identity through these.
       ARM_USE_OIDC: "true"
