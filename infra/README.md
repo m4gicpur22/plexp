@@ -15,6 +15,12 @@ Azure resources for Plate Expectations, defined in C# with Pulumi. State is stor
 | Container Apps environment | `cae-plexp-dev` | Sends logs to Log Analytics |
 | API container app | `plexp-api-dev` | Scales to zero. Runs a public sample until the API has its own image (`plexp:apiImage`). |
 
+## Code layout
+
+- `PlexpStack.cs` creates every component and connects them. Start here.
+- `Components/` has one class per part of the environment.
+- `Constants.cs` has fixed values shared by every class, and `StackSettings.cs` reads the values in `Pulumi.dev.yaml`.
+
 ## First-time setup
 
 Needs the .NET 10 SDK, the Azure CLI and the Pulumi CLI.
@@ -97,7 +103,13 @@ Members of `plexp-admin` have full access to the SQL server as soon as it exists
 1. In the Azure portal, open `sqldb-plexp-dev` and choose **Query editor**. Sign in with Microsoft Entra. If it says your IP address isn't allowed, choose the option to add it.
 2. Paste in [`sql/grant-access.sql`](sql/grant-access.sql) and run it.
 
-`plexp-developer` gets read access to every table and can run `SELECT` queries. It can't change data or run stored procedures, because those can change data.
+| Who | Tables | Stored procedures in the `procs` schema |
+| --- | --- | --- |
+| `plexp-admin` | Full access | Full access |
+| `plexp-developer` | Read | Create, change, delete and run |
+| API | Read and write rows | Run |
+
+Create procedures as `procs.Name`, because developers can't create them in `dbo`. A procedure runs with the table access of whoever calls it: one that changes data works for the API and admins, and is denied for developers.
 
 ## Secrets
 
