@@ -29,14 +29,20 @@ New resources are created by the pipeline ([`infra.yml`](../.github/workflows/in
 
 1. Edit the code on a branch and run `pulumi preview` locally to check it.
 2. Open a pull request. The pipeline runs a preview and posts it as a comment.
-3. Merge. This changes nothing in Azure.
-4. Go to **Actions > Infrastructure > Run workflow**, keep the branch on `main`, and choose `up`. The pipeline previews once more, then creates or updates the resources.
+3. Merge to `main`. This changes nothing in Azure.
+4. When the resources should be created or updated, merge `main` into `dev`. This changes nothing in Azure either.
+5. Go to **Actions > Infrastructure > Run workflow**, change the branch to `dev`, and choose `up`. The pipeline previews once more, then creates or updates the resources.
 
-`pulumi up` never runs automatically. It only applies changes from `main`; on any other branch the run stops after the preview.
+`pulumi up` never runs automatically. It only applies changes from `dev`; on any other branch the run stops after the preview.
 
 To correct something by hand, run `pulumi up` locally. It uses the same state as the pipeline. Commit the same change afterwards, or the next `up` from the pipeline will undo it.
 
 If the budget fails to create on a new subscription, wait and run the workflow again. Azure can take up to 48 hours to turn on cost features.
+
+## Before the first `pulumi up`
+
+- **Check the budget start date.** `plexp:budgetStartDate` in `Pulumi.dev.yaml` is January 1, 2027, which works for a first run in January. In February or later, change it to the first day of that month, because Azure won't create a budget that starts in a past month.
+- **Protect the `dev` branch.** The repo's [branch rules](https://github.com/m4gicpur22/plexp/rules) only cover `main`. Add `dev` to both, `main-pull-requests` and `main-status-checks`, because `pulumi up` applies whatever is on `dev`.
 
 ## Pipeline setup (once)
 
