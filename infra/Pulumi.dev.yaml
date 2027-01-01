@@ -5,3 +5,5 @@ config:
   plexp:budgetStartDate: "2027-01-01"
   plexp:budgetAlertEmail:
     secure: AAABAPLs4Ywt3PId3ZHDocFHJclboxg3Z4YrWsE5+TW0M0t77C1+NTnXbEwmc3/ExhQrYbPCXe3Peg==
+  # Public sample that listens on port 8080. Replace it with the API's own image.
+  plexp:apiImage: mcr.microsoft.com/dotnet/samples:aspnetapp
