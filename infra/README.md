@@ -15,6 +15,19 @@ Azure resources for Plate Expectations, defined in C# with Pulumi. State is stor
 | Container Apps environment | `cae-plexp-dev` | Sends logs to Log Analytics |
 | API container app | `plexp-api-dev` | Scales to zero. Runs a public sample until the API has its own image (`plexp:apiImage`). |
 
+## When a free allowance runs out
+
+Nothing moves to a bigger or paid SKU automatically.
+
+| Resource | Monthly allowance | After that |
+| --- | --- | --- |
+| SQL database | 100,000 vCore seconds, 32 GB (about 55 hours awake at the smallest size) | It goes offline until the 1st of the next month. The API keeps running, but anything that needs the database fails. |
+| API container app | 180,000 vCPU seconds, 360,000 GiB seconds, 2 million requests (about 200 hours awake) | It keeps running and Azure charges for the extra use. It is limited to one small copy, so heavy traffic makes it slow rather than expensive. |
+| Logs and Application Insights | 5 GB, held to 0.15 GB a day | New logs stop until the daily reset. The app isn't affected. |
+| Storage and Key Vault | None assumed | Always pay per use, and very cheap at this size. |
+
+To keep the database online and pay for the extra use, change `FreeLimitExhaustionBehavior` in `Components/Database.cs` to `BillOverUsage`. Azure doesn't allow changing it back. To let the API handle more traffic, raise `MaxReplicas` in `Components/ApiApp.cs`.
+
 ## Code layout
 
 - `PlexpStack.cs` creates every component and connects them. Start here.
