@@ -1,0 +1,83 @@
+name: Infrastructure
+
+# Pull request: preview only.
+# Manual run (Actions tab): choose preview or up. Nothing runs "up" automatically.
+on:
+  pull_request:
+    branches: [main]
+    paths: [infra/**, .github/workflows/infra.yml]
+  workflow_dispatch:
+    inputs:
+      command:
+        description: What to run ("up" only applies changes from main)
+        type: choice
+        options: [preview, up]
+        default: preview
+
+permissions: {}
+
+# One run at a time, and never cancel an update halfway through.
+concurrency:
+  group: infra-dev
+  cancel-in-progress: false
+
+env:
+  APPLY: ${{ github.ref == 'refs/heads/main' && inputs.command == 'up' }}
+
+jobs:
+  pulumi:
+    name: pulumi
+    # Pull requests from forks can't read the secrets, so skip them.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Azure trusts these two environment names. See infra/README.md.
+    environment: ${{ github.ref == 'refs/heads/main' && inputs.command == 'up' && 'dev' || 'dev-preview' }}
+    permissions:
+      contents: read
+      id-token: write # Azure sign-in without a stored password
+      pull-requests: write # Post the preview on the pull request
+    env:
+      PULUMI_ACCESS_TOKEN: ${{ secrets.PULUMI_ACCESS_TOKEN }}
+      # The repo is public, and the Pulumi Cloud link contains an organization
+      # name based on an email address. Leave it out of logs and comments.
+      PULUMI_OPTION_SUPPRESS_PERMALINK: "true"
+      # Pulumi can't reuse the az login of a service principal, so it signs in
+      # with the same GitHub identity through these.
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Azure login
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Pulumi preview
+        uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
+        with:
+          command: preview
+          stack-name: dev
+          work-dir: infra
+          comment-on-pr: ${{ github.event_name == 'pull_request' }}
+          comment-on-summary: true
+
+      - name: Pulumi up
+        if: env.APPLY == 'true'
+        uses: pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
+        with:
+          command: up
+          stack-name: dev
+          work-dir: infra
+          comment-on-summary: true
