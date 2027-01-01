@@ -1,15 +1,16 @@
 name: Infrastructure
 
 # Pull request: preview only.
-# Manual run (Actions tab): choose preview or up. Nothing runs "up" automatically.
+# Manual run (Actions tab): choose preview or up. Nothing runs "up" automatically,
+# and it only applies changes from the dev branch.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, dev]
     paths: [infra/**, .github/workflows/infra.yml]
   workflow_dispatch:
     inputs:
       command:
-        description: What to run ("up" only applies changes from main)
+        description: What to run ("up" only applies changes from dev)
         type: choice
         options: [preview, up]
         default: preview
@@ -22,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APPLY: ${{ github.ref == 'refs/heads/main' && inputs.command == 'up' }}
+  APPLY: ${{ github.ref == 'refs/heads/dev' && inputs.command == 'up' }}
 
 jobs:
   pulumi:
@@ -32,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Azure trusts these two environment names. See infra/README.md.
-    environment: ${{ github.ref == 'refs/heads/main' && inputs.command == 'up' && 'dev' || 'dev-preview' }}
+    environment: ${{ github.ref == 'refs/heads/dev' && inputs.command == 'up' && 'dev' || 'dev-preview' }}
     permissions:
       contents: read
       id-token: write # Azure sign-in without a stored password
