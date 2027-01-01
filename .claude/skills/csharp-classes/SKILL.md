@@ -9,9 +9,9 @@ description: How to design C# classes in this repo (infra and API), following SO
 
 ## Structure
 
-- Put each class in its own file, named after the class. A small record that only one class's callers use can share its file.
+- Put every class, record, interface and enum in its own file, named after the type. Don't nest one type inside another.
 - Give the class one job you can state in a one-line `<summary>`. If you need "and" between unrelated things, split it.
-- Put fixed values that several classes share in `Constants.cs`, grouped in nested classes such as `Constants.RoleIds`. A value only one class uses stays in that class. A value that differs per environment is configuration, not a constant.
+- Put fixed values that several classes share in `Constants.cs`. Give a group of related values its own static class and file, such as `RoleIds.cs`. A value only one class uses stays in that class. A value that differs per environment is configuration, not a constant.
 - Give variables names that say what they hold. Don't assign to `_`.
 
 ## Dependency injection

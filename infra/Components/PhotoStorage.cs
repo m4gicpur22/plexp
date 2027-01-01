@@ -39,5 +39,5 @@ public class PhotoStorage
     public Output<string> BlobEndpoint => account.PrimaryEndpoints.Apply(e => e.Blob);
 
     public void AllowReadWrite(string name, Principal principal) =>
-        roles.Assign(name, Constants.RoleIds.StorageBlobDataContributor, principal, account.Id);
+        roles.Assign(name, RoleIds.StorageBlobDataContributor, principal, account.Id);
 }

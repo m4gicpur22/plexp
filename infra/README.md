@@ -19,7 +19,7 @@ Azure resources for Plate Expectations, defined in C# with Pulumi. State is stor
 
 - `PlexpStack.cs` creates every component and connects them. Start here.
 - `Components/` has one class per part of the environment.
-- `Constants.cs` has fixed values shared by every class, and `StackSettings.cs` reads the values in `Pulumi.dev.yaml`.
+- `Constants.cs` and `RoleIds.cs` have fixed values shared by every class, and `StackSettings.cs` reads the values in `Pulumi.dev.yaml`.
 
 ## First-time setup
 
@@ -78,7 +78,7 @@ Run these from the `infra` folder, signed in with `az login` and `pulumi login`.
    pulumi config set adminGroupId "$(az ad group show --group plexp-admin --query id -o tsv)"
    ```
 
-3. Let the pipeline assign roles. Its Contributor role can't. The condition limits it to the three roles this project uses.
+3. Let the pipeline assign roles. Its Contributor role can't. `pipeline-role-condition.txt` is an Azure rule that limits it to the three roles in `RoleIds.cs`, so a leaked or misused pipeline can't make anyone an owner. To use another role later, add its ID to both files and run this step again.
 
    ```bash
    SUB_ID=$(az account show --query id -o tsv)

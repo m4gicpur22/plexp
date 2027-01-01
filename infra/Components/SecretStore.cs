@@ -31,8 +31,8 @@ public class SecretStore
     public Output<string> Uri => vault.Properties.Apply(p => p.VaultUri!);
 
     public void AllowRead(string name, Principal principal) =>
-        roles.Assign(name, Constants.RoleIds.KeyVaultSecretsUser, principal, vault.Id);
+        roles.Assign(name, RoleIds.KeyVaultSecretsUser, principal, vault.Id);
 
     public void AllowManage(string name, Principal principal) =>
-        roles.Assign(name, Constants.RoleIds.KeyVaultSecretsOfficer, principal, vault.Id);
+        roles.Assign(name, RoleIds.KeyVaultSecretsOfficer, principal, vault.Id);
 }
